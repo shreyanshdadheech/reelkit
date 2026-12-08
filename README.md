@@ -7,7 +7,7 @@
 ![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-lightgrey)
 ![No API keys](https://img.shields.io/badge/API%20keys-none-success)
 
-ReelKit is seven small Python scripts for people who make vertical short video (Instagram Reels, YouTube Shorts, TikTok) and edit it themselves. It burns word timed captions, fixes audio loudness to platform spec, finds free stock images and b-roll, and checks a video before it goes out.
+ReelKit is eight small Python scripts for people who make vertical short video (Instagram Reels, YouTube Shorts, TikTok) and edit it themselves. It burns word timed captions, fixes audio loudness to platform spec, finds free stock images and b-roll, and checks a video before it goes out.
 
 Everything runs on your own machine. Nothing is uploaded anywhere. There is no account, no key and nothing to pay for.
 
@@ -24,6 +24,7 @@ Everything runs on your own machine. Nothing is uploaded anywhere. There is no a
 | `images.py` | Reads a script and downloads matching free images, ranked by quality | 1 to 3 min |
 | `broll.py` | Finds free video clips and reframes them to vertical | 1 to 3 min |
 | `ideas.py` | Pulls today's headlines from 18 free feeds and scores them | 20 s |
+| `scriptcheck.py` | Checks a script before you record it: length, hedging, structure | instant |
 
 ---
 

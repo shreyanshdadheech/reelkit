@@ -7,7 +7,7 @@ ideas.py  -  read the whole tech, business and science press every morning and
     python3 ideas.py --count 25 --days 5
     python3 ideas.py --show-all        include the ones it scored low
 
-Free. No key, no account, no AI subscription. It reads public RSS feeds.
+Free. No key, no account, no Google, no Claude. It reads public RSS feeds.
 
 It scores every headline against what ACTUALLY worked on your account:
   a real physical object you can put on screen   (quantum fridge 2.9m, planet 1.1m)
@@ -45,24 +45,20 @@ FEEDS = [
     ("The Verge", "https://www.theverge.com/rss/index.xml", "tech"),
     ("MIT Tech Review", "https://www.technologyreview.com/feed/", "tech"),
     ("TechCrunch", "https://techcrunch.com/feed/", "tech"),
-    ("IEEE Spectrum", "https://spectrum.ieee.org/do/feeds/feed.rss", "tech"),
+    ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/feed.rss", "tech"),
     ("Tom's Hardware", "https://www.tomshardware.com/feeds/all", "tech"),
-    ("AnandTech", "https://www.anandtech.com/rss/", "tech"),
+    ("The Register", "https://www.theregister.com/headlines.atom", "tech"),
     # business and building
     ("TechCrunch Startups", "https://techcrunch.com/category/startups/feed/", "biz"),
     ("Y Combinator", "https://www.ycombinator.com/blog/rss", "biz"),
     ("ET Tech", "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms",
      "biz"),
-    ("CNBC Tech",
-     "https://search.cnbc.com/rs/search/combinedcms/view.xml?partnerId=wrss25"
-     "&id=19854910", "biz"),
     # the object lane, the one that actually goes viral for you
     ("Quanta Magazine", "https://api.quantamagazine.org/feed/", "science"),
     ("NASA", "https://www.nasa.gov/feed/", "science"),
     ("Phys.org", "https://phys.org/rss-feed/", "science"),
     ("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml", "science"),
     ("New Scientist", "https://www.newscientist.com/feed/home/", "science"),
-    ("ESA", "https://www.esa.int/rssfeed/Our_Activities/Space_News", "science"),
 ]
 
 OBJECT = set("""

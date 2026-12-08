@@ -39,27 +39,44 @@ IDEAS_DIR = os.path.join(HERE, "ideas")
 SEEN_FILE = os.path.join(IDEAS_DIR, ".seen.json")
 
 FEEDS = [
-    # tech and AI
-    ("Hacker News", "https://hnrss.org/frontpage?points=150", "tech"),
-    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "tech"),
-    ("The Verge", "https://www.theverge.com/rss/index.xml", "tech"),
-    ("MIT Tech Review", "https://www.technologyreview.com/feed/", "tech"),
-    ("TechCrunch", "https://techcrunch.com/feed/", "tech"),
-    ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/feed.rss", "tech"),
-    ("Tom's Hardware", "https://www.tomshardware.com/feeds/all", "tech"),
-    ("The Register", "https://www.theregister.com/headlines.atom", "tech"),
-    # business and building
-    ("TechCrunch Startups", "https://techcrunch.com/category/startups/feed/", "biz"),
-    ("Y Combinator", "https://www.ycombinator.com/blog/rss", "biz"),
+    # ---- MAIN ACCOUNT lane: tech, gadgets, systems, money. Hinglish ----
+    ("Hacker News", "https://hnrss.org/frontpage?points=150", "main"),
+    ("Ars Technica", "https://feeds.arstechnica.com/arstechnica/index", "main"),
+    ("The Verge", "https://www.theverge.com/rss/index.xml", "main"),
+    ("Tom's Hardware", "https://www.tomshardware.com/feeds/all", "main"),
+    ("The Register", "https://www.theregister.com/headlines.atom", "main"),
+    ("MIT Tech Review", "https://www.technologyreview.com/feed/", "main"),
+    ("IEEE Spectrum", "https://spectrum.ieee.org/feeds/feed.rss", "main"),
+    ("TechCrunch", "https://techcrunch.com/feed/", "main"),
     ("ET Tech", "https://economictimes.indiatimes.com/tech/rssfeeds/13357270.cms",
-     "biz"),
-    # the object lane, the one that actually goes viral for you
-    ("Quanta Magazine", "https://api.quantamagazine.org/feed/", "science"),
-    ("NASA", "https://www.nasa.gov/feed/", "science"),
-    ("Phys.org", "https://phys.org/rss-feed/", "science"),
-    ("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml", "science"),
-    ("New Scientist", "https://www.newscientist.com/feed/home/", "science"),
+     "main"),
+    ("VentureBeat", "https://feeds.feedburner.com/venturebeat/SZYF", "main"),
+
+    # ---- DECODES lane: code, AI tooling, MCP, security, SaaS. English ----
+    ("Simon Willison", "https://simonwillison.net/atom/everything/", "decodes"),
+    ("GitHub Blog", "https://github.blog/feed/", "decodes"),
+    ("HN newest", "https://hnrss.org/newest?points=100", "decodes"),
+    ("The Hacker News", "https://thehackernews.com/feeds/posts/default", "decodes"),
+    ("BleepingComputer", "https://www.bleepingcomputer.com/feed/", "decodes"),
+    ("Krebs on Security", "https://krebsonsecurity.com/feed/", "decodes"),
+    ("Register Security", "https://www.theregister.com/security/headlines.atom",
+     "decodes"),
+    ("TechCrunch Startups", "https://techcrunch.com/category/startups/feed/",
+     "decodes"),
+    ("Y Combinator", "https://www.ycombinator.com/blog/rss", "decodes"),
+
+    # ---- OBJECT lane: space and physics. This is what made 5.7M, but it
+    #      builds the topic and not you. OFF by default. Use --lane object.
+    ("Quanta Magazine", "https://api.quantamagazine.org/feed/", "object"),
+    ("NASA", "https://www.nasa.gov/feed/", "object"),
+    ("Phys.org", "https://phys.org/rss-feed/", "object"),
+    ("ScienceDaily", "https://www.sciencedaily.com/rss/top/science.xml", "object"),
+    ("New Scientist", "https://www.newscientist.com/feed/home/", "object"),
 ]
+
+# Lanes shown when you do not pass --lane. The object lane is deliberately
+# left out: it gets views but it builds the topic's brand, not yours.
+DEFAULT_LANES = ("main", "decodes")
 
 OBJECT = set("""
 computer chip processor gpu cpu ram memory wafer silicon transistor semiconductor
@@ -198,6 +215,12 @@ def make_hook(title, use_local):
 
 def main():
     ap = argparse.ArgumentParser(description="Find today's reel ideas, free.")
+    ap.add_argument("--lane", default=None,
+                    choices=["main", "decodes", "object", "all"],
+                    help="main = tech money gadgets (Hinglish), "
+                         "decodes = code AI security SaaS (English), "
+                         "object = space and physics, all = everything. "
+                         "Default is main plus decodes.")
     ap.add_argument("--count", type=int, default=15)
     ap.add_argument("--days", type=int, default=4, help="how far back to look")
     ap.add_argument("--min-score", type=int, default=35)
@@ -217,11 +240,19 @@ def main():
             seen = set()
 
     banner(f"Reel ideas for {dt.date.today():%d %b %Y}")
-    step(f"reading {len(FEEDS)} feeds")
+    if a.lane == "all":
+        feeds = list(FEEDS)
+    elif a.lane:
+        feeds = [f for f in FEEDS if f[2] == a.lane]
+    else:
+        feeds = [f for f in FEEDS if f[2] in DEFAULT_LANES]
+
+    lane_label = a.lane or " + ".join(DEFAULT_LANES)
+    step(f"reading {len(feeds)} feeds   [lane: {lane_label}]")
 
     items, dead = [], []
     with ThreadPoolExecutor(max_workers=9) as ex:
-        for name, lane, got in ex.map(parse_feed, FEEDS):
+        for name, lane, got in ex.map(parse_feed, feeds):
             if got:
                 items += got
             else:
@@ -231,7 +262,7 @@ def main():
     if not items:
         say("\n  No feeds answered at all. Check your internet.\n")
         sys.exit(1)
-    ok(f"read {len(items)} headlines from {len(FEEDS) - len(dead)} feeds")
+    ok(f"read {len(items)} headlines from {len(feeds) - len(dead)} feeds")
 
     use_local = (not a.no_ollama) and bool(ollama_models())
     if use_local:
@@ -275,7 +306,7 @@ def main():
     path = os.path.join(IDEAS_DIR, f"{dt.date.today():%Y-%m-%d}.md")
     with open(path, "w", encoding="utf-8") as f:
         f.write(f"# Reel ideas, {dt.date.today():%d %B %Y}\n\n")
-        f.write(f"From {len(items)} headlines across {len(FEEDS)} free feeds. "
+        f.write(f"From {len(items)} headlines across {len(feeds)} free feeds. "
                 "Scored on what actually worked on your account: a real object "
                 "on screen, a name everyone knows, a number, a first.\n\n")
         f.write("Remember the golden rule. The hook asks a question and the "
@@ -308,7 +339,7 @@ def main():
 
     say("")
     banner("What I did")
-    say(f"  read        {len(items)} headlines from {len(FEEDS) - len(dead)} free feeds")
+    say(f"  read        {len(items)} headlines from {len(feeds) - len(dead)} free feeds")
     say(f"  skipped     {len(items) - len(ranked)} you have already been shown")
     say(f"  scored      every one on object, name, number, first, and news decay")
     say(f"  kept        {len(keep)} worth making")

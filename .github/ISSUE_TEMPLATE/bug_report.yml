@@ -1,0 +1,56 @@
+name: Bug report
+description: Something does not work
+labels: ["bug"]
+body:
+  - type: input
+    id: command
+    attributes:
+      label: The exact command you ran
+      placeholder: python3 caption.py myreel.mov --roman --style 3
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened
+      description: Paste the full output, including any ffmpeg error.
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected instead
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: Operating system
+      options:
+        - macOS, Apple silicon
+        - macOS, Intel
+        - Windows
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: python
+    attributes:
+      label: Python version
+      placeholder: "python3 --version"
+    validations:
+      required: true
+  - type: input
+    id: ffmpeg
+    attributes:
+      label: ffmpeg version
+      placeholder: "ffmpeg -version | head -1"
+    validations:
+      required: true
+  - type: textarea
+    id: video
+    attributes:
+      label: The input file, if relevant
+      placeholder: "ffprobe -v error -show_streams yourfile.mov | head -30"
+      render: shell
